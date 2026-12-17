@@ -61,7 +61,7 @@ export class DailyNoteService {
 
     const activeFile = this.app.workspace.getActiveFile();
     const activeFilePath = activeFile?.path ?? "";
-    if (!activeFile || !isDailyNoteName(activeFile.basename)) {
+    if (!activeFile) {
       return {
         file: null,
         selectedDate: null,
@@ -71,6 +71,25 @@ export class DailyNoteService {
           lineNumber: 0,
           rawEntry: "",
         }),
+      };
+    }
+
+    if (activeFile.extension.toLowerCase() !== "md") {
+      return {
+        file: null,
+        selectedDate: null,
+        error: createStructuredError(
+          "daily_note_not_found",
+          {
+            productName: "Active note",
+            sourcePath: activeFilePath,
+            lineNumber: 0,
+            rawEntry: "",
+          },
+          {
+            reason: `Active file ${activeFile.name} is not a Markdown note.`,
+          },
+        ),
       };
     }
 

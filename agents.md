@@ -2,7 +2,7 @@
 
 ## Plugin purpose
 
-`nutrition-day-export` exports `#food` lines from a daily note into a normalized clipboard-friendly format without changing the source note.
+`nutrition-day-export` exports `#food` lines from the active note (a daily note or any other note) or a date-selected daily note into a normalized clipboard-friendly format without changing the source note.
 
 ## Architecture overview
 
@@ -43,7 +43,7 @@
 - One-letter identifiers are forbidden.
 - Keep the bundled runtime artifact at plugin-root `main.js`.
 - Keep `README.md` in English.
-- Do not modify source daily notes during export.
+- Do not modify source notes during export.
 
 ## Known risks or pitfalls
 

@@ -132,10 +132,12 @@ describe("FoodParserService", () => {
     );
     expect(options.map((option) => option.id)).toEqual([
       "document",
+      "heading-1",
       "nutrition",
       "heading-5",
       "heading-7",
       "heading-9",
+      "heading-12",
     ]);
 
     const wholeDocumentResult = parserService.parseFoodEntries(
@@ -188,6 +190,7 @@ Notes with no food entries.`;
       "Subsection: # Breakfast",
       "Subsection: ## Lunch",
       "Subsection: # Dinner",
+      "Section: # Notes",
     ]);
 
     const result = parserService.parseFoodEntries(
@@ -202,6 +205,69 @@ Notes with no food entries.`;
         entry.ok ? entry.entry.displayName : entry.error.productName,
       ),
     ).toEqual(["Breakfast food", "Lunch food", "Dinner food"]);
+  });
+
+  it("lists every heading section for a note without a Nutrition section", () => {
+    const markdown = `# Pancakes
+
+## Ingredients
+#food [[Flour]] 200g
+
+## Steps
+Mix everything and bake.`;
+
+    const options = parserService.getFoodSourceOptions(
+      markdown,
+      "## Nutrition",
+    );
+    expect(options.map((option) => option.id)).toEqual([
+      "document",
+      "heading-1",
+      "heading-3",
+      "heading-6",
+    ]);
+    expect(options.map((option) => option.label)).toEqual([
+      "Whole document",
+      "Section: # Pancakes",
+      "Section: ## Ingredients",
+      "Section: ## Steps",
+    ]);
+
+    const ingredientsResult = parserService.parseFoodEntries(
+      new TFile("Recipes/Pancakes.md"),
+      markdown,
+      { kind: "heading", headingText: "## Ingredients", lineNumber: 3 },
+      "## Nutrition",
+    );
+    expect(ingredientsResult.sectionFound).toBe(true);
+    expect(ingredientsResult.results).toHaveLength(1);
+    expect(ingredientsResult.results[0]).toMatchObject({
+      ok: true,
+      entry: {
+        kind: "linked",
+        displayName: "Flour",
+        source: { sectionHeading: "Ingredients" },
+      },
+    });
+  });
+
+  it("ignores headings inside fenced code blocks when listing sections", () => {
+    const markdown = `## Notes
+\`\`\`
+## Fake section
+\`\`\`
+## Real section
+Plain text.`;
+
+    const options = parserService.getFoodSourceOptions(
+      markdown,
+      "## Nutrition",
+    );
+    expect(options.map((option) => option.label)).toEqual([
+      "Whole document",
+      "Section: ## Notes",
+      "Section: ## Real section",
+    ]);
   });
 
   it("keeps multiple food entries from one line in order", () => {

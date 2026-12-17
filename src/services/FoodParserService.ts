@@ -38,26 +38,12 @@ export class FoodParserService {
         label: "Whole document",
         selection: { kind: "document" },
       },
-      {
-        id: "nutrition",
-        label: `Nutrition section (${nutritionHeading.trim()})`,
-        selection: { kind: "nutrition" },
-      },
     ];
     const nutritionSection = this.findHeadingRange(markdown, nutritionHeading);
 
-    if (!nutritionSection) {
-      return options;
-    }
-
     const lines = markdown.split(/\r?\n/);
     let insideFence = false;
-    for (
-      let lineIndex = nutritionSection.startLine + 1;
-      lineIndex < nutritionSection.endLine;
-      lineIndex += 1
-    ) {
-      const sourceLine = lines[lineIndex] ?? "";
+    for (const [lineIndex, sourceLine] of lines.entries()) {
       const trimmedLine = sourceLine.trim();
       if (trimmedLine.startsWith("```") || trimmedLine.startsWith("~~~")) {
         insideFence = !insideFence;
@@ -71,10 +57,26 @@ export class FoodParserService {
       if (!headingMatch?.[1] || !headingMatch[2]) {
         continue;
       }
+
+      if (nutritionSection && lineIndex === nutritionSection.startLine) {
+        options.push({
+          id: "nutrition",
+          label: `Nutrition section (${nutritionHeading.trim()})`,
+          selection: { kind: "nutrition" },
+        });
+        continue;
+      }
+
       const headingText = `${headingMatch[1]} ${headingMatch[2].trim()}`;
+      const isNutritionSubsection =
+        nutritionSection !== null &&
+        lineIndex > nutritionSection.startLine &&
+        lineIndex < nutritionSection.endLine;
       options.push({
         id: `heading-${lineIndex + 1}`,
-        label: `Subsection: ${headingText}`,
+        label: isNutritionSubsection
+          ? `Subsection: ${headingText}`
+          : `Section: ${headingText}`,
         selection: {
           kind: "heading",
           headingText,
@@ -639,7 +641,10 @@ export class FoodParserService {
     const trailingMatch = trailingToken?.match(NUTRIENT_TOKEN_PATTERN);
     const hasEarlierCalories = nutrientTokens
       .slice(0, -1)
-      .some((token) => token.match(NUTRIENT_TOKEN_PATTERN)?.[2]?.toLowerCase() === "kcal");
+      .some(
+        (token) =>
+          token.match(NUTRIENT_TOKEN_PATTERN)?.[2]?.toLowerCase() === "kcal",
+      );
 
     if (trailingMatch?.[2]?.toLowerCase() === "kcal" && hasEarlierCalories) {
       return nutrientTokens.slice(0, -1);
@@ -741,11 +746,15 @@ export class FoodParserService {
     reason: string,
     source: SourceReference,
   ): StructuredError {
-    return createStructuredError(code, {
-      productName,
-      sourcePath: source.file.path,
-      lineNumber: source.lineNumber,
-      rawEntry: source.rawEntry,
-    }, { reason });
+    return createStructuredError(
+      code,
+      {
+        productName,
+        sourcePath: source.file.path,
+        lineNumber: source.lineNumber,
+        rawEntry: source.rawEntry,
+      },
+      { reason },
+    );
   }
 }

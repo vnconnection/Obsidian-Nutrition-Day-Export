@@ -1,6 +1,6 @@
 import { App, TFile } from "obsidian";
 import { describe, expect, it, vi } from "vitest";
-import type { NutritionDayExportSettings } from "../types";
+import type { ExportReport, NutritionDayExportSettings } from "../types";
 import { ExportService } from "./ExportService";
 
 const settings: NutritionDayExportSettings = {
@@ -163,6 +163,33 @@ describe("ExportService", () => {
     );
   });
 
+  it("exports a heading section from a non-daily active note", async () => {
+    const app = createApp({
+      dailyMarkdown: `# Pancakes
+
+## Ingredients
+#food Pancake mix 200g 700kcal 20prot 10fat 5satfat 120carbs 30sugar 8fiber 100sodium
+
+## Steps
+Mix everything.`,
+      notePath: "Recipes/Pancakes.md",
+    });
+
+    const report = await new ExportService(app).buildReport("", settings, {
+      kind: "heading",
+      headingText: "## Ingredients",
+      lineNumber: 3,
+    });
+
+    expect(report).not.toHaveProperty("code");
+    const exportReport = report as ExportReport;
+    expect(exportReport.note.basename).toBe("Pancakes");
+    expect(exportReport.selectedDate).toBeNull();
+    expect(exportReport.clipboardText).toBe(
+      "**Ingredients**\n\n#food Pancake mix 200g 700.00kcal 20.00prot 10.00fat 5.00satfat 120.00carbs 30.00sugar 8.00fiber 100.00sodium",
+    );
+  });
+
   it("returns the full structured source error when the Nutrition section is missing", async () => {
     const app = createApp({
       dailyMarkdown: `# Title
@@ -188,15 +215,17 @@ describe("ExportService", () => {
 function createApp({
   dailyMarkdown,
   nutrientFiles = [],
+  notePath = "Diary/2026.09.04.md",
 }: {
   dailyMarkdown: string;
   nutrientFiles?: Array<{
     file: TFile;
     frontmatter: Record<string, unknown>;
   }>;
+  notePath?: string;
 }): App {
   const app = new App();
-  const dailyFile = new TFile("Diary/2026.09.04.md");
+  const dailyFile = new TFile(notePath);
   const nutrientFileMap = new Map(
     nutrientFiles.map((nutrientFile) => [nutrientFile.file.path, nutrientFile]),
   );

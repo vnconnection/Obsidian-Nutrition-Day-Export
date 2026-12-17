@@ -26,4 +26,76 @@ describe("DailyNoteService", () => {
       },
     });
   });
+
+  it("uses any active note when no date is requested", () => {
+    const app = new App();
+    const recipeFile = new TFile("Recipes/Pancakes.md");
+    app.workspace.getActiveFile = vi.fn().mockReturnValue(recipeFile);
+    app.vault.getMarkdownFiles = vi.fn().mockReturnValue([recipeFile]);
+
+    const result = new DailyNoteService(app).resolveDailyNote("");
+
+    expect(result).toEqual({
+      file: recipeFile,
+      selectedDate: null,
+      error: null,
+    });
+  });
+
+  it("keeps the date as selectedDate when the active note is a daily note", () => {
+    const app = new App();
+    const dailyFile = new TFile("Diary/2026.09.04.md");
+    app.workspace.getActiveFile = vi.fn().mockReturnValue(dailyFile);
+
+    const result = new DailyNoteService(app).resolveDailyNote("  ");
+
+    expect(result).toEqual({
+      file: dailyFile,
+      selectedDate: "2026.09.04",
+      error: null,
+    });
+  });
+
+  it("returns a structured error when the active file is not a Markdown note", () => {
+    const app = new App();
+    const pdfFile = new TFile("Attachments/recipe.pdf");
+    app.workspace.getActiveFile = vi.fn().mockReturnValue(pdfFile);
+
+    const result = new DailyNoteService(app).resolveDailyNote("");
+
+    expect(result).toEqual({
+      file: null,
+      selectedDate: null,
+      error: {
+        category: "source",
+        code: "daily_note_not_found",
+        productName: "Active note",
+        reason: "Active file recipe.pdf is not a Markdown note.",
+        sourcePath: "Attachments/recipe.pdf",
+        lineNumber: 0,
+        rawEntry: "",
+      },
+    });
+  });
+
+  it("returns a structured error when no note is active and no date is requested", () => {
+    const app = new App();
+    app.workspace.getActiveFile = vi.fn().mockReturnValue(null);
+
+    const result = new DailyNoteService(app).resolveDailyNote("");
+
+    expect(result).toEqual({
+      file: null,
+      selectedDate: null,
+      error: {
+        category: "source",
+        code: "daily_note_not_found",
+        productName: "Active note",
+        reason: "There is no active note and no date override was provided.",
+        sourcePath: "",
+        lineNumber: 0,
+        rawEntry: "",
+      },
+    });
+  });
 });
