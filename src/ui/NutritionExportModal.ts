@@ -238,13 +238,6 @@ export class NutritionExportModal extends Modal {
       return nutritionOption.selection;
     }
 
-    const headingOption = options.find(
-      (option) => option.selection.kind === "heading",
-    );
-    if (headingOption) {
-      return headingOption.selection;
-    }
-
     return { kind: "document" };
   }
 

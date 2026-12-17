@@ -56,6 +56,28 @@ describe("DailyNoteService", () => {
     });
   });
 
+  it("returns a structured error when the active file is not a Markdown note", () => {
+    const app = new App();
+    const pdfFile = new TFile("Attachments/recipe.pdf");
+    app.workspace.getActiveFile = vi.fn().mockReturnValue(pdfFile);
+
+    const result = new DailyNoteService(app).resolveDailyNote("");
+
+    expect(result).toEqual({
+      file: null,
+      selectedDate: null,
+      error: {
+        category: "source",
+        code: "daily_note_not_found",
+        productName: "Active note",
+        reason: "Active file recipe.pdf is not a Markdown note.",
+        sourcePath: "Attachments/recipe.pdf",
+        lineNumber: 0,
+        rawEntry: "",
+      },
+    });
+  });
+
   it("returns a structured error when no note is active and no date is requested", () => {
     const app = new App();
     app.workspace.getActiveFile = vi.fn().mockReturnValue(null);

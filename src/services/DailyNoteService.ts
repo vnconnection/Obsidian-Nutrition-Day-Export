@@ -74,6 +74,25 @@ export class DailyNoteService {
       };
     }
 
+    if (activeFile.extension.toLowerCase() !== "md") {
+      return {
+        file: null,
+        selectedDate: null,
+        error: createStructuredError(
+          "daily_note_not_found",
+          {
+            productName: "Active note",
+            sourcePath: activeFilePath,
+            lineNumber: 0,
+            rawEntry: "",
+          },
+          {
+            reason: `Active file ${activeFile.name} is not a Markdown note.`,
+          },
+        ),
+      };
+    }
+
     return {
       file: activeFile,
       selectedDate: isDailyNoteName(activeFile.basename)

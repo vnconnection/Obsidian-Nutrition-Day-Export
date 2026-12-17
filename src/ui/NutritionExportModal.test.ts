@@ -79,7 +79,7 @@ describe("NutritionExportModal", () => {
     );
   });
 
-  it("selects the first heading section when no Nutrition section exists", async () => {
+  it("selects the whole document when no Nutrition section exists", async () => {
     const sourceOptions: FoodSourceOption[] = [
       {
         id: "document",
@@ -112,7 +112,7 @@ describe("NutritionExportModal", () => {
     expect(exportService.buildReport).toHaveBeenLastCalledWith(
       "2026.09.04",
       settings,
-      { kind: "heading", headingText: "## Ingredients", lineNumber: 3 },
+      { kind: "document" },
       "consumed",
     );
   });
