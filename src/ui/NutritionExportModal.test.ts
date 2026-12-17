@@ -19,9 +19,13 @@ describe("NutritionExportModal", () => {
   it("defaults each new modal to consumed and passes per100g after switching", async () => {
     const exportService = createExportServiceMock();
 
-    const firstModal = new NutritionExportModal(new App(), exportService, () => {
-      return settings;
-    });
+    const firstModal = new NutritionExportModal(
+      new App(),
+      exportService,
+      () => {
+        return settings;
+      },
+    );
     firstModal.onOpen();
     await flushAsyncWork();
 
@@ -64,9 +68,9 @@ describe("NutritionExportModal", () => {
     expect(
       getRadioByLabelText(secondModal.contentEl, "Per consumed").checked,
     ).toBe(true);
-    expect(
-      getRadioByLabelText(secondModal.contentEl, "Per 100g").checked,
-    ).toBe(false);
+    expect(getRadioByLabelText(secondModal.contentEl, "Per 100g").checked).toBe(
+      false,
+    );
     expect(exportService.buildReport).toHaveBeenLastCalledWith(
       "2026.09.04",
       settings,
@@ -74,17 +78,56 @@ describe("NutritionExportModal", () => {
       "consumed",
     );
   });
+
+  it("selects the first heading section when no Nutrition section exists", async () => {
+    const sourceOptions: FoodSourceOption[] = [
+      {
+        id: "document",
+        label: "Whole document",
+        selection: { kind: "document" },
+      },
+      {
+        id: "heading-3",
+        label: "Section: ## Ingredients",
+        selection: {
+          kind: "heading",
+          headingText: "## Ingredients",
+          lineNumber: 3,
+        },
+      },
+      {
+        id: "heading-6",
+        label: "Section: ## Steps",
+        selection: { kind: "heading", headingText: "## Steps", lineNumber: 6 },
+      },
+    ];
+    const exportService = createExportServiceMock(sourceOptions);
+
+    const modal = new NutritionExportModal(new App(), exportService, () => {
+      return settings;
+    });
+    modal.onOpen();
+    await flushAsyncWork();
+
+    expect(exportService.buildReport).toHaveBeenLastCalledWith(
+      "2026.09.04",
+      settings,
+      { kind: "heading", headingText: "## Ingredients", lineNumber: 3 },
+      "consumed",
+    );
+  });
 });
 
-function createExportServiceMock(): ExportService {
-  const report = createReport();
-  const sourceOptions: FoodSourceOption[] = [
+function createExportServiceMock(
+  sourceOptions: FoodSourceOption[] = [
     {
       id: "nutrition",
       label: "Nutrition section",
       selection: { kind: "nutrition" },
     },
-  ];
+  ],
+): ExportService {
+  const report = createReport();
 
   const exportServiceMock: Pick<
     ExportService,

@@ -13,7 +13,7 @@ export function getDefaultErrorMessage(
     case "daily_note_not_found":
       return context.requestedFileName
         ? `Daily note ${context.requestedFileName} was not found.`
-        : "There is no active daily note and no date override was provided.";
+        : "There is no active note and no date override was provided.";
     case "nutrition_section_not_found":
       return `Section "${context.sourceHeading ?? "the selected source"}" was not found.`;
     case "inline_pc_requires_serving_size":

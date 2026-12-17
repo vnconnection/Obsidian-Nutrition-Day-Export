@@ -61,7 +61,7 @@ export class DailyNoteService {
 
     const activeFile = this.app.workspace.getActiveFile();
     const activeFilePath = activeFile?.path ?? "";
-    if (!activeFile || !isDailyNoteName(activeFile.basename)) {
+    if (!activeFile) {
       return {
         file: null,
         selectedDate: null,

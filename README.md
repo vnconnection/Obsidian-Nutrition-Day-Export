@@ -1,16 +1,16 @@
 # Nutrition Day Export
 
-Nutrition Day Export is an Obsidian plugin that reads `#food` entries from the `## Nutrition` section of a daily note and copies normalized nutrition lines to the clipboard.
+Nutrition Day Export is an Obsidian plugin that reads `#food` entries from the active note - a daily note or any other note such as a recipe - and copies normalized nutrition lines to the clipboard.
 
 ## Purpose
 
-The plugin is built for a daily-note food logging workflow where nutrition data lives either in linked `_nutrients` notes or directly inside inline `#food` strings.
+The plugin is built for a daily-note food logging workflow where nutrition data lives either in linked `_nutrients` notes or directly inside inline `#food` strings. Recipe notes and other non-daily notes use the same workflow: open the note, pick its section in the export modal, and copy the exported lines.
 
 ## Features
 
-- Uses the active daily note by default
+- Uses the active note by default, whether it is a daily note or any other note
 - Lets you export another day using a native date picker or the `Today` button
-- Lets you export the whole document, the configured Nutrition section, or any subsection under Nutrition
+- Lets you export the whole document, the configured Nutrition section, or any heading section of the current note
 - Preserves Nutrition subsection headings in the report as bold Markdown headings
 - Ignores fenced code blocks
 - Supports multiple `#food` entries on one line
@@ -39,7 +39,7 @@ Available settings:
 
 - `Nutrients folder` - vault-relative folder containing nutrient notes. Default: `_nutrients`
 - `Nutrition heading` - heading used as the section boundary. Default: `## Nutrition`
-- `Food source` (in the export modal) - whole document, Nutrition section, or a detected subsection under Nutrition
+- `Food source` (in the export modal) - whole document, the Nutrition section (when present), or any heading section detected in the current note
 - `Output units` - `г/мл/шт` or `g/ml/pc`
 - `Decimal places` - formatting precision for exported metrics. Default: `2`
 

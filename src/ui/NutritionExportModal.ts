@@ -211,7 +211,7 @@ export class NutritionExportModal extends Modal {
     if (currentOption) {
       this.sourceSelection = currentOption.selection;
     } else {
-      this.sourceSelection = { kind: "nutrition" };
+      this.sourceSelection = this.getDefaultSelection(options);
     }
 
     while (this.sourceSelectEl.firstChild) {
@@ -226,6 +226,26 @@ export class NutritionExportModal extends Modal {
         this.getSelectionId(this.sourceSelection);
       this.sourceSelectEl.appendChild(optionEl);
     }
+  }
+
+  private getDefaultSelection(
+    options: FoodSourceOption[],
+  ): FoodSourceSelection {
+    const nutritionOption = options.find(
+      (option) => option.selection.kind === "nutrition",
+    );
+    if (nutritionOption) {
+      return nutritionOption.selection;
+    }
+
+    const headingOption = options.find(
+      (option) => option.selection.kind === "heading",
+    );
+    if (headingOption) {
+      return headingOption.selection;
+    }
+
+    return { kind: "document" };
   }
 
   private getSelectionId(selection: FoodSourceSelection): string {
